@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+
+  expense_db:
+    image: postgres:16
+    container_name: expense_db
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  expense_backend:
+    build:
+      context: ./backend
+    container_name: expense_backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - expense_db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@expense_db:5432/expense_tracker
+    volumes:
+      - ./backend:/app
+
+  expense_frontend:
+    build:
+      context: ./frontend
+    container_name: expense_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - expense_backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
